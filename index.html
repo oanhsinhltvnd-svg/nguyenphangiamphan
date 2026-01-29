@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập: Nguyên Phân & Giảm Phân</title>
+    <style>
+        :root {
+            --primary-yellow: #FFD966;
+            --primary-blue: #1F4E79;
+            --accent-pink: #C0007A;
+            --success-green: #28a745;
+            --error-red: #dc3545;
+            --light-bg: #fffcf5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--primary-yellow);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border: 2px solid var(--primary-blue);
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .student-info {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .student-info input {
+            padding: 8px;
+            border-radius: 4px;
+            border: none;
+            width: 250px;
+            font-size: 1rem;
+        }
+
+        /* GENERAL SECTION STYLES */
+        .section {
+            padding: 25px;
+            border-bottom: 2px dashed #ddd;
+            background-color: var(--light-bg);
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            color: var(--accent-pink);
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title span {
+            background: var(--accent-pink);
+            color: white;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-size: 1rem;
+        }
+
+        /* FEEDBACK & SCORING UI */
+        .feedback {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            font-weight: bold;
+            display: none;
+        }
+        .feedback.correct { color: var(--success-green); display: block; }
+        .feedback.wrong { color: var(--error-red); display: block; }
+        
+        .correct-answer-text {
+            color: var(--primary-blue);
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* --- PHẦN 1: KÉO THẢ --- */
+        .drag-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            background: #eee;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 60px;
+        }
+
+        .draggable {
+            background: white;
+            padding: 8px 15px;
+            border: 1px solid var(--primary-blue);
+            border-radius: 20px;
+            cursor: move;
+            user-select: none;
+            font-size: 0.95rem;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        
+        .draggable:hover { transform: scale(1.05); }
+
+        .drop-zones {
+            display: flex;
+            gap: 20px;
+        }
+
+        .drop-zone {
+            flex: 1;
+            border: 2px dashed var(--primary-blue);
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 150px;
+            background: white;
+        }
+
+        .drop-zone h3 {
+            text-align: center;
+            color: var(--primary-blue);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-yellow);
+            padding-bottom: 10px;
+        }
+
+        /* --- PHẦN 2: NỐI (MATCHING) --- */
+        .matching-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .match-left { font-weight: 500; width: 45%; }
+        .match-center { width: 10%; text-align: center; font-size: 1.5rem; color: var(--accent-pink); }
+        .match-right { width: 45%; }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--primary-blue);
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            font-family: inherit;
+        }
+
+        /* --- PHẦN 3 & 4: TRẮC NGHIỆM & ĐÚNG SAI --- */
+        .question-block {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .options label:hover { background-color: #f0f8ff; }
+
+        /* Style cho câu hỏi đúng sai nằm ngang */
+        .tf-options { display: flex; gap: 20px; }
+        .tf-options label { display: inline-block; font-weight: bold; }
+
+        /* --- PHẦN 5: TÌNH HUỐNG --- */
+        .situation-box {
+            background: #eef6fc;
+            padding: 15px;
+            border-left: 5px solid var(--primary-blue);
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label { margin-right: 10px; font-weight: 500; }
+        .input-group input {
+            padding: 5px 10px;
+            width: 80px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* FOOTER ACTIONS */
+        .actions {
+            text-align: center;
+            padding: 30px;
+            background: white;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 0 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+        .btn-submit:hover { background-color: #163a5c; transform: translateY(-2px); }
+
+        .btn-reset {
+            background-color: #eee;
+            color: #333;
+        }
+        .btn-reset:hover { background-color: #ddd; }
+
+        #result-area {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .drop-zones { flex-direction: column; }
+            .matching-row { flex-direction: column; gap: 5px; text-align: center; }
+            .match-left, .match-right, .match-center { width: 100%; }
+            .match-center { transform: rotate(90deg); }
+        }
+
+        /* Highlight Classes */
+        .border-correct { border: 2px solid var(--success-green) !important; background-color: #edfff1 !important; }
+        .border-wrong { border: 2px solid var(--error-red) !important; background-color: #fff5f5 !important; }
+        
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Phiếu Học Tập Sinh Học 10</h1>
+        <p>Chủ đề: So sánh Nguyên Phân & Giảm Phân</p>
+        <div class="student-info">
+            <input type="text" id="studentName" placeholder="Nhập họ và tên của bạn...">
+        </div>
+    </header>
+
+    <form id="quizForm">
+        <!-- 1. KÉO THẢ -->
+        <div class="section" id="section-1">
+            <div class="section-title"><span>1</span>Phân loại đặc điểm</div>
+            <p>Kéo các thẻ đặc điểm bên dưới vào ô <b>Nguyên phân</b> hoặc <b>Giảm phân</b> cho phù hợp:</p>
+            
+            <div class="drag-container" id="dragSource">
+                <!-- Items generated by JS or static -->
+                <div class="draggable" draggable="true" data-id="np-1">Tế bào sinh dưỡng</div>
+                <div class="draggable" draggable="true" data-id="gp-1">Tế bào sinh dục chín</div>
+                <div class="draggable" draggable="true" data-id="np-2">Không tiếp hợp</div>
+                <div class="draggable" draggable="true" data-id="gp-2">Có tiếp hợp & trao đổi chéo</div>
+                <div class="draggable" draggable="true" data-id="np-3">Phân bào 1 lần</div>
+                <div class="draggable" draggable="true" data-id="gp-3">Phân bào 2 lần</div>
+                <div class="draggable" draggable="true" data-id="np-4">Tạo 2 tế bào 2n</div>
+                <div class="draggable" draggable="true" data-id="gp-4">Tạo 4 tế bào n</div>
+            </div>
+
+            <div class="drop-zones">
+                <div class="drop-zone" id="zone-np" data-type="np">
+                    <h3>Nguyên Phân</h3>
+                </div>
+                <div class="drop-zone" id="zone-gp" data-type="gp">
+                    <h3>Giảm Phân</h3>
+                </div>
+            </div>
+            <div class="feedback" id="fb-drag"></div>
+        </div>
+
+        <!-- 2. NỐI (MATCHING) -->
+        <div class="section" id="section-2">
+            <div class="section-title"><span>2</span>Ghép đôi</div>
+            <p>Chọn đáp án ở cột phải tương ứng với nội dung ở cột trái:</p>
+
+            <div class="matching-row">
+                <div class="match-left">1. Nơi xảy ra chủ yếu</div>
+                <div class="match-center">➜</div>
+                <div class="match-right">
+                    <select class="match-select" data-correct="TB_SINH_DUONG_OR_SINH_DUC">
+                        <option value="">-- Chọn --</option>
+                        <option value="TB_SINH_DUONG_OR_SINH_DUC">Tế bào sinh dưỡng / Sinh dục sơ khai</option>
+                        <option value="TB_SINH_DUC_CHIN">Tế bào sinh dục chín</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="matching-row">
+                <div class="match-left">2. Số lần nhân đôi NST</div>
+                <div class="match-center">➜</div>
+                <div class="match-right">
+                    <select class="match-select" data-correct="1_LAN">
+                        <option value="">-- Chọn --</option>
+                        <option value="1_LAN">1 lần (ở cả hai quá trình)</option>
+                        <option value="2_LAN">2 lần</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="matching-row">
+                <div class="match-left">3. Số lần phân bào</div>
+                <div class="match-center">➜</div>
+                <div class="match-right">
+                    <select class="match-select" data-correct="KHAC_NHAU">
+                        <option value="">-- Chọn --</option>
+                        <option value="GIONG_NHAU">Giống nhau (1 lần)</option>
+                        <option value="KHAC_NHAU">Nguyên phân: 1 lần, Giảm phân: 2 lần</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="matching-row">
+                <div class="match-left">4. Kết quả số lượng tế bào</div>
+                <div class="match-center">➜</div>
+                <div class="match-right">
+                    <select class="match-select" data-correct="KET_QUA">
+                        <option value="">-- Chọn --</option>
+                        <option value="KET_QUA">Nguyên phân: 2 tế bào, Giảm phân: 4 tế bào</option>
+                        <option value="NGUOC_LAI">Nguyên phân: 4 tế bào, Giảm phân: 2 tế bào</option>
+                    </select>
+                </div>
+            </div>
+            <div class="feedback" id="fb-match"></div>
+        </div>
+
+        <!-- 3. TRẮC NGHIỆM -->
+        <div class="section" id="section-3">
+            <div class="section-title"><span>3</span>Trắc nghiệm</div>
+            
+            <div class="question-block" id="q-mc-1">
+                <span class="question-text">Câu 1: Quá trình nào có xảy ra tiếp hợp và trao đổi chéo các đoạn chromatid?</span>
+                <div class="options">
+                    <label><input type="radio" name="mc1" value="A"> A. Nguyên phân</label>
+                    <label><input type="radio" name="mc1" value="B"> B. Kì đầu của Giảm phân I</label>
+                    <label><input type="radio" name="mc1" value="C"> C. Kì đầu của Giảm phân II</label>
+                    <label><input type="radio" name="mc1" value="D"> D. Kì sau của Nguyên phân</label>
+                </div>
+                <div class="correct-answer-text">Đáp án đúng: B. Kì đầu của Giảm phân I</div>
+            </div>
+
+            <div class="question-block" id="q-mc-2">
+                <span class="question-text">Câu 2: Ở kì giữa I của giảm phân, các NST xếp thành mấy hàng trên mặt phẳng xích đạo?</span>
+                <div class="options">
+                    <label><input type="radio" name="mc2" value="A"> A. 1 hàng</label>
+                    <label><input type="radio" name="mc2" value="B"> B. 2 hàng</label>
+                    <label><input type="radio" name="mc2" value="C"> C. 3 hàng</label>
+                    <label><input type="radio" name="mc2" value="D"> D. Nằm lộn xộn</label>
+                </div>
+                <div class="correct-answer-text">Đáp án đúng: B. 2 hàng</div>
+            </div>
+
+            <div class="question-block" id="q-mc-3">
+                <span class="question-text">Câu 3: Kết quả của giảm phân là tạo ra tế bào có bộ NST như thế nào so với tế bào mẹ?</span>
+                <div class="options">
+                    <label><input type="radio" name="mc3" value="A"> A. Giữ nguyên (2n)</label>
+                    <label><input type="radio" name="mc3" value="B"> B. Tăng gấp đôi (4n)</label>
+                    <label><input type="radio" name="mc3" value="C"> C. Giảm đi một nửa (n)</label>
+                    <label><input type="radio" name="mc3" value="D"> D. Không đổi nhưng thay đổi cấu trúc</label>
+                </div>
+                <div class="correct-answer-text">Đáp án đúng: C. Giảm đi một nửa (n)</div>
+            </div>
+
+             <div class="question-block" id="q-mc-4">
+                <span class="question-text">Câu 4: Diễn biến của Giảm phân II cơ bản giống với quá trình nào?</span>
+                <div class="options">
+                    <label><input type="radio" name="mc4" value="A"> A. Nguyên phân</label>
+                    <label><input type="radio" name="mc4" value="B"> B. Giảm phân I</label>
+                    <label><input type="radio" name="mc4" value="C"> C. Thụ tinh</label>
+                    <label><input type="radio" name="mc4" value="D"> D. Nhân đôi ADN</label>
+                </div>
+                <div class="correct-answer-text">Đáp án đúng: A. Nguyên phân</div>
+            </div>
+        </div>
+
+        <!-- 4. ĐÚNG SAI -->
+        <div class="section" id="section-4">
+            <div class="section-title"><span>4</span>Đúng hay Sai?</div>
+
+            <div class="question-block" id="q-tf-1">
+                <span class="question-text">1. Giảm phân chỉ nhân đôi NST 1 lần.</span>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf1" value="true"> ĐÚNG</label>
+                    <label><input type="radio" name="tf1" value="false"> SAI</label>
+                </div>
+                <div class="correct-answer-text">Đáp án: ĐÚNG</div>
+            </div>
+
+            <div class="question-block" id="q-tf-2">
+                <span class="question-text">2. Nguyên phân tạo ra các tế bào con có kiểu gen giống hệt nhau (nếu không đột biến).</span>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf2" value="true"> ĐÚNG</label>
+                    <label><input type="radio" name="tf2" value="false"> SAI</label>
+                </div>
+                <div class="correct-answer-text">Đáp án: ĐÚNG</div>
+            </div>
+
+            <div class="question-block" id="q-tf-3">
+                <span class="question-text">3. Giảm phân làm giảm số lượng NST đi một nửa.</span>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf3" value="true"> ĐÚNG</label>
+                    <label><input type="radio" name="tf3" value="false"> SAI</label>
+                </div>
+                <div class="correct-answer-text">Đáp án: ĐÚNG</div>
+            </div>
+
+            <div class="question-block" id="q-tf-4">
+                <span class="question-text">4. Nguyên phân chỉ xảy ra ở tế bào sinh dục chín.</span>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf4" value="true"> ĐÚNG</label>
+                    <label><input type="radio" name="tf4" value="false"> SAI</label>
+                </div>
+                <div class="correct-answer-text">Đáp án: SAI (Xảy ra ở tế bào sinh dưỡng và sinh dục sơ khai)</div>
+            </div>
+        </div>
+
+        <!-- 5. TÌNH HUỐNG -->
+        <div class="section" id="section-5">
+            <div class="section-title"><span>5</span>Tình huống thực tế</div>
+            <div class="situation-box">
+                <p>Một loài sinh vật có bộ nhiễm sắc thể lưỡng bội <b>2n = 6</b>.</p>
+                
+                <div class="input-group" id="sit-a">
+                    <p><b>a)</b> Nếu 1 tế bào sinh dưỡng của loài này <b>Nguyên phân</b> 1 lần:</p>
+                    <label>Số tế bào con tạo ra:</label> 
+                    <input type="number" id="input-np-count" placeholder="..."> (tế bào)
+                    <br><br>
+                    <label>Bộ NST trong mỗi tế bào con (2n):</label> 
+                    <input type="number" id="input-np-nst" placeholder="..."> (NST)
+                    <div class="correct-answer-text">Đáp án: 2 tế bào, 6 NST</div>
+                </div>
+                <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
+                <div class="input-group" id="sit-b">
+                    <p><b>b)</b> Nếu 1 tế bào sinh dục chín của loài này <b>Giảm phân</b>:</p>
+                    <label>Số tế bào con tạo ra:</label> 
+                    <input type="number" id="input-gp-count" placeholder="..."> (tế bào)
+                    <br><br>
+                    <label>Bộ NST trong mỗi tế bào con (n):</label> 
+                    <input type="number" id="input-gp-nst" placeholder="..."> (NST)
+                    <div class="correct-answer-text">Đáp án: 4 tế bào, 3 NST</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-submit" onclick="checkAnswers()">CHẤM ĐIỂM</button>
+            <button type="button" class="btn btn-reset" onclick="resetQuiz()">LÀM LẠI</button>
+            
+            <div id="result-area">
+                <h2 id="score-text" style="color: var(--primary-blue); font-size: 2.5rem; margin: 10px 0;">0/10</h2>
+                <h3 id="feedback-text" style="color: var(--accent-pink);"></h3>
+                <p id="detail-text"></p>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    // --- DRAG AND DROP LOGIC ---
+    const draggables = document.querySelectorAll('.draggable');
+    const dropZones = document.querySelectorAll('.drop-zone');
+    const dragSource = document.getElementById('dragSource');
+
+    draggables.forEach(draggable => {
+        draggable.addEventListener('dragstart', () => {
+            draggable.classList.add('dragging');
+        });
+
+        draggable.addEventListener('dragend', () => {
+            draggable.classList.remove('dragging');
+        });
+    });
+
+    dropZones.forEach(zone => {
+        zone.addEventListener('dragover', e => {
+            e.preventDefault(); // Allow drop
+            const draggable = document.querySelector('.dragging');
+            zone.appendChild(draggable);
+        });
+    });
+
+    // Allow dragging back to source
+    dragSource.addEventListener('dragover', e => {
+        e.preventDefault();
+        const draggable = document.querySelector('.dragging');
+        dragSource.appendChild(draggable);
+    });
+
+    // --- GRADING LOGIC ---
+    function checkAnswers() {
+        let totalScore = 0;
+        let maxScore = 0;
+        let correctCount = 0;
+
+        // Reset previous visual states
+        document.querySelectorAll('.question-block, .input-group').forEach(el => {
+            el.classList.remove('border-correct', 'border-wrong');
+            const ansText = el.querySelector('.correct-answer-text');
+            if(ansText) ansText.style.display = 'none';
+        });
+
+        // 1. Check Drag & Drop (Total 8 items, let's say 2 points total)
+        const npZone = document.getElementById('zone-np');
+        const gpZone = document.getElementById('zone-gp');
+        let ddCorrect = 0;
+        
+        // Check NP Zone
+        Array.from(npZone.children).forEach(child => {
+            if(child.classList.contains('draggable')) {
+                if(child.dataset.id.startsWith('np')) ddCorrect++;
+                else ddCorrect--; // Penalty for wrong
+            }
+        });
+        // Check GP Zone
+        Array.from(gpZone.children).forEach(child => {
+             if(child.classList.contains('draggable')) {
+                if(child.dataset.id.startsWith('gp')) ddCorrect++;
+                else ddCorrect--;
+            }
+        });
+
+        // Normalize D&D score (0 to 8)
+        if (ddCorrect < 0) ddCorrect = 0;
+        if (ddCorrect > 8) ddCorrect = 8; // Should not happen but safety
+        
+        // Feedback for D&D
+        const fbDrag = document.getElementById('fb-drag');
+        if (ddCorrect === 8) {
+            fbDrag.textContent = "Bạn đã xếp đúng tất cả!";
+            fbDrag.className = "feedback correct";
+        } else {
+            fbDrag.textContent = `Bạn xếp đúng ${ddCorrect}/8 ý. Hãy xem lại các ý bị sai.`;
+            fbDrag.className = "feedback wrong";
+        }
+        
+        totalScore += (ddCorrect / 8) * 2; // Weight: 2 points
+        maxScore += 2;
+
+        // 2. Check Matching (4 items, Weight: 2 points)
+        const selects = document.querySelectorAll('.match-select');
+        let matchCorrect = 0;
+        selects.forEach(select => {
+            if(select.value === select.dataset.correct) matchCorrect++;
+            else {
+                select.style.border = "2px solid var(--error-red)";
+            }
+        });
+        
+        // Reset select borders if correct
+        selects.forEach(select => {
+            if(select.value === select.dataset.correct) select.style.border = "2px solid var(--success-green)";
+        });
+
+        const fbMatch = document.getElementById('fb-match');
+        if(matchCorrect === 4) {
+            fbMatch.textContent = "Chính xác!";
+            fbMatch.className = "feedback correct";
+        } else {
+            fbMatch.textContent = `Bạn nối đúng ${matchCorrect}/4 cặp.`;
+            fbMatch.className = "feedback wrong";
+        }
+        totalScore += (matchCorrect / 4) * 2;
+        maxScore += 2;
+
+        // 3. MCQ (4 items, Weight: 2 points -> 0.5 each)
+        const mcqAnswers = { mc1: 'B', mc2: 'B', mc3: 'C', mc4: 'A' };
+        for (let q in mcqAnswers) {
+            const block = document.getElementById(`q-${q.replace('mc', 'mc-')}`);
+            const selected = document.querySelector(`input[name="${q}"]:checked`);
+            
+            if (selected && selected.value === mcqAnswers[q]) {
+                totalScore += 0.5;
+                correctCount++;
+                block.classList.add('border-correct');
+            } else {
+                block.classList.add('border-wrong');
+                block.querySelector('.correct-answer-text').style.display = 'block';
+            }
+        }
+        maxScore += 2;
+
+        // 4. True/False (4 items, Weight: 2 points -> 0.5 each)
+        const tfAnswers = { tf1: 'true', tf2: 'true', tf3: 'true', tf4: 'false' };
+        for (let q in tfAnswers) {
+            const block = document.getElementById(`q-${q.replace('tf', 'tf-')}`);
+            const selected = document.querySelector(`input[name="${q}"]:checked`);
+            
+            if (selected && selected.value === tfAnswers[q]) {
+                totalScore += 0.5;
+                correctCount++;
+                block.classList.add('border-correct');
+            } else {
+                block.classList.add('border-wrong');
+                block.querySelector('.correct-answer-text').style.display = 'block';
+            }
+        }
+        maxScore += 2;
+
+        // 5. Scenario (2 parts, Weight: 2 points)
+        // Part A: 2 cells, 6 NST
+        const npCount = document.getElementById('input-np-count').value;
+        const npNst = document.getElementById('input-np-nst').value;
+        const sitA = document.getElementById('sit-a');
+        let sitAScore = 0;
+        if(npCount == 2) sitAScore += 0.5;
+        if(npNst == 6) sitAScore += 0.5;
+        
+        if(sitAScore === 1) sitA.classList.add('border-correct');
+        else {
+            sitA.classList.add('border-wrong');
+            sitA.querySelector('.correct-answer-text').style.display = 'block';
+        }
+        totalScore += sitAScore;
+
+        // Part B: 4 cells, 3 NST
+        const gpCount = document.getElementById('input-gp-count').value;
+        const gpNst = document.getElementById('input-gp-nst').value;
+        const sitB = document.getElementById('sit-b');
+        let sitBScore = 0;
+        if(gpCount == 4) sitBScore += 0.5;
+        if(gpNst == 3) sitBScore += 0.5;
+
+        if(sitBScore === 1) sitB.classList.add('border-correct');
+        else {
+            sitB.classList.add('border-wrong');
+            sitB.querySelector('.correct-answer-text').style.display = 'block';
+        }
+        totalScore += sitBScore;
+        maxScore += 2; // Total max should be 10 now
+
+        // DISPLAY RESULTS
+        const resultArea = document.getElementById('result-area');
+        const scoreText = document.getElementById('score-text');
+        const feedbackText = document.getElementById('feedback-text');
+        
+        resultArea.style.display = 'block';
+        // Round to 1 decimal place
+        let finalScore = Math.round(totalScore * 10) / 10;
+        scoreText.textContent = `${finalScore} / 10`;
+        
+        // Color code result
+        if (finalScore >= 9) {
+            resultArea.style.backgroundColor = "#d4edda";
+            feedbackText.textContent = "Xuất sắc! Bạn nắm bài rất vững!";
+        } else if (finalScore >= 7) {
+            resultArea.style.backgroundColor = "#fff3cd";
+            feedbackText.textContent = "Tốt! Bạn đã hiểu bài, chỉ sai vài lỗi nhỏ.";
+        } else if (finalScore >= 5) {
+            resultArea.style.backgroundColor = "#e2e3e5";
+            feedbackText.textContent = "Cần luyện thêm! Hãy xem lại các lỗi sai nhé.";
+        } else {
+            resultArea.style.backgroundColor = "#f8d7da";
+            feedbackText.textContent = "Xem lại bài nhé! Kiến thức còn hổng nhiều.";
+        }
+        
+        // Scroll to bottom
+        resultArea.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+        if(!confirm("Bạn có chắc muốn làm lại từ đầu không?")) return;
+
+        // 1. Reset Form (Inputs, Radios, Checkboxes inside the form)
+        document.getElementById('quizForm').reset();
+        
+        // 2. Reset Student Name (Nằm ngoài form nên cần reset riêng)
+        const stdName = document.getElementById('studentName');
+        if(stdName) stdName.value = "";
+        
+        // 3. Reset Visual Feedback (Classes & Styles)
+        document.querySelectorAll('.border-correct, .border-wrong').forEach(el => {
+            el.classList.remove('border-correct', 'border-wrong');
+        });
+        document.querySelectorAll('.correct-answer-text').forEach(el => {
+            el.style.display = 'none';
+        });
+        document.querySelectorAll('.feedback').forEach(el => {
+            el.textContent = '';
+            el.className = 'feedback';
+        });
+        
+        // Reset Matching Select borders (Xóa style inline để về mặc định của CSS)
+        document.querySelectorAll('.match-select').forEach(el => {
+            el.style.border = ""; 
+        });
+
+        // 4. Reset Drag & Drop
+        const draggables = document.querySelectorAll('.draggable');
+        draggables.forEach(d => {
+            dragSource.appendChild(d); // Đưa về hộp chứa ban đầu
+            d.style.transform = '';    // Xóa hiệu ứng transform nếu bị dính
+        });
+
+        // 5. Hide Result
+        document.getElementById('result-area').style.display = 'none';
+        
+        // 6. Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
